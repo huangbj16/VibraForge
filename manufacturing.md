@@ -198,12 +198,14 @@ All three sub-assemblies are independent — packaging can be prepared any time.
 
 The **same firmware** runs on every vibration unit: [Vibration_Unit.c](Electrical_Design/Vibration_Unit/Main_Program_MPLABXIDE/Vibration_Unit.c) plus the NeoPixel driver [neopixel_control.c](Electrical_Design/Vibration_Unit/Main_Program_MPLABXIDE/neopixel_control.c) / [neopixel_control.h](Electrical_Design/Vibration_Unit/Main_Program_MPLABXIDE/neopixel_control.h) (PIC16F18313, 32 MHz HFINTOSC). It drives the actuator with a sine wave (SPWM) at 16 intensity levels and 8 frequencies (123–384 Hz), and brakes it when idle. There is **no per-unit address to program** — a unit's address is determined automatically by its position in the chain at runtime (chain 1 → 0–15, chain 2 → 16–31, etc.).
 
-1. Install [MPLAB X IDE](https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide) and connect the [PICkit 5](https://www.digikey.com/en/products/detail/microchip-technology/PG164150/19915398).
-2. Connect the PICkit 5 programming wires to the header on the **top** of the vibration PCB as shown below:
+The step-by-step procedure, written for a PCBA factory, is in [pic_programming_guide.pdf](Electrical_Design/pic_programming_guide.pdf) (Chinese: [pic_programming_guide_CN.pdf](Electrical_Design/pic_programming_guide_CN.pdf)), and [Figures/PIC_programming_screencast.webm](Figures/PIC_programming_screencast.webm) records it end to end.
+
+1. Install [MPLAB X IDE](https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide) **v6.35** and the [MPLAB XC8](https://www.microchip.com/en-us/tools-resources/develop/mplab-xc-compilers/downloads-documentation) compiler **v3.10** (free license), and connect the [PICkit 5](https://www.digikey.com/en/products/detail/microchip-technology/PG164150/19915398). Use these exact versions: the sine timing is calibrated against the code XC8 v3.10 generates at `-O0`.
+2. Connect the PICkit 5 programming wires to the header on the **top** of the vibration PCB as shown below: pin 1 (MCLR) to the square `RST` pad, pin 4 (PGD) to the `RA0` pad, pin 5 (PGC) to the `RA1` pad, and pins 2 (5 V) and 3 (GND) to the VDD and GND contacts of the left-hand JST connector (with the pads at the top). The PICkit 5 powers the board.
 
    <img src="Figures/PIC_programming_wire_connections.jpg" alt="PICkit 5 to vibration unit programming wire connections" width="600">
 
-3. Create an MPLAB X project for the PIC16F18313 with the XC8 compiler and add `Vibration_Unit.c`, `neopixel_control.c`, and `neopixel_control.h` (not the standalone programs in `tests/`). Build and flash the firmware to each of the 10 boards. Every board gets the identical program.
+3. Open the MPLAB X project [Vibration_Unit.X](Electrical_Design/Vibration_Unit/Main_Program_MPLABXIDE/Vibration_Unit.X) with **File → Open Project**. It builds `Vibration_Unit.c` and `neopixel_control.c/.h` from the folder above it and already holds the device, compiler, pack and PICkit 5 settings. Select your PICkit 5 under **Project Properties → Connected Hardware Tool**, then click **Run Main Project** for each of the 10 boards and wait for `Programming/Verify complete`. Every board gets the identical program.
 
 ### 3.4 Chain Wiring & Bring-up Test
 

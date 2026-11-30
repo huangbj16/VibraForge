@@ -8,7 +8,7 @@ Arduino Library Rrquirements:
 - [Arduino ESP32 support](https://github.com/espressif/arduino-esp32)
 - [SoftwareSerial for ESP32](https://github.com/plerup/espsoftwareserial)
 
-Vibration units include LRA and VCA, all using the PIC16F18313 8-pin microcontroller. The main program is the same across all vibration units. To program / reprogram the MCU, you need to download the [MPLAB X IDE](https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide) and buy the  [MPLAB® PICkit™ 5 In-Circuit Debugger](https://www.microchip.com/en-us/development-tool/pg164150). add the main program (`Vibration_Unit.c`) and the NeoPixel driver (`neopixel_control.c`, `neopixel_control.h`) to an MPLAB X project, connect the programming pins from the debugger to the top of the PCB board, following this [quickstart guideline](https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/Brochures/MPLAB-PICkit-5-In-Circuit-Debugger-Quick-Start-Guide-50003478.pdf).
+Vibration units include LRA and VCA, all using the PIC16F18313 8-pin microcontroller. The main program is the same across all vibration units. To program / reprogram the MCU, you need to download the [MPLAB X IDE](https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide) and buy the  [MPLAB® PICkit™ 5 In-Circuit Debugger](https://www.microchip.com/en-us/development-tool/pg164150). Open the MPLAB X project `Vibration_Unit/Main_Program_MPLABXIDE/Vibration_Unit.X`, which builds the main program (`Vibration_Unit.c`) and the NeoPixel driver (`neopixel_control.c`, `neopixel_control.h`) with the XC8 v3.10 compiler, and connect the programming pins from the debugger to the top of the PCB board, following this [quickstart guideline](https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/Brochures/MPLAB-PICkit-5-In-Circuit-Debugger-Quick-Start-Guide-50003478.pdf). The full procedure is in the [PIC programming guide](pic_programming_guide.pdf) (Chinese: [pic_programming_guide_CN.pdf](pic_programming_guide_CN.pdf)).
 
 > **Note:** the `Board_VCA` files are outdated. They are an older revision with the old input-connector pinout (CN6 pin 1 = RX), so they don't match the current schematic or `Board_LRA` v4 (CN6 pin 1 = VCC), and a VCA board built from them would get VCC on its RX pin from a standard straight JST cable. Use `Board_LRA` until they are updated ([#5](https://github.com/huangbj16/VibraForge/issues/5)).
 
@@ -22,6 +22,7 @@ Vibration units include LRA and VCA, all using the PIC16F18313 8-pin microcontro
   - Board_LRA
   - Board_VCA (outdated, see note above)
   - Main_Program_MPLABXIDE
+    - Vibration_Unit.X
     - tests
   - Schematic
 
