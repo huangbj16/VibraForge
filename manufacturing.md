@@ -167,10 +167,10 @@ All three sub-assemblies are independent — packaging can be prepared any time.
 
 1. **Order the Controller PCB v2.0** from [JLCPCB](https://jlcpcb.com/) as an **assembled PCBA** — upload the Gerber, BOM, and CPL from [Small_Unit/](Electrical_Design/Control_Unit/Small_Unit/) so JLCPCB places all components. **Lead time ~7 business days — order this first.**
 2. **Buy the Adafruit QT Py ESP32-S3** ([#5426](https://www.adafruit.com/product/5426), Adafruit or DigiKey).
-3. **3D-print** the **battery-free** control-unit enclosure and cap — [Enclosure_Battery_Free.stl](Mechanical_Design/Control_Unit_Small/Enclosure_Battery_Free.stl) and [Cap_Battery_Free.stl](Mechanical_Design/Control_Unit_Small/Cap_Battery_Free.stl) — normal settings with **100% infill** and a regular **0.2mm layer height**. The unit is powered over USB. The folder also contains the older `*_with_Battery` variant, which the dev kit does not use (see the [Mechanical Design readme](Mechanical_Design/readme.md)).
+3. **3D-print** the **battery-free** control-unit enclosure and cap — [Enclosure_Battery_Free.stl](Mechanical_Design/Control_Unit_Small/Enclosure_Battery_Free.stl) and [Cap_Battery_Free.stl](Mechanical_Design/Control_Unit_Small/Cap_Battery_Free.stl) — normal settings with **100% infill** and a regular **0.2mm layer height**. The unit is powered through the USB-C port or the battery inputs (2× 3.7 V LiPo in series) on the controller PCB. The folder also contains the older `*_with_Battery` variant, which the dev kit does not use (see the [Mechanical Design readme](Mechanical_Design/readme.md)).
 4. **Program the ESP32 with Arduino IDE** (see §3.2.1).
 5. **Assemble:** mount the programmed ESP32 onto the controller PCB, then fit the PCB into the enclosure and close with the cap.
-6. **Orientation matters:** the four chain connectors must be installed in the correct order and the **USB port must face left** — see [Figures/control_unit.png](Figures/control_unit.png). Reversing a connector can short the ESP32.
+6. **Orientation matters:** the four chain connectors must be installed in the correct order and the **QT Py's USB port must face left** — see [Figures/control_unit.png](Figures/control_unit.png). Reversing a connector can short the ESP32.
 
 #### 3.2.1 Control Unit Firmware (Arduino)
 
@@ -211,7 +211,7 @@ The step-by-step procedure, written for a PCBA factory, is in [pic_programming_g
 
 1. **Daisy-chain the vibration units:** connect each unit's **output** to the next unit's **input** using the JST SH cables, keeping input-left / output-right orientation consistent.
 2. Plug each chain's first unit into the corresponding chain connector on the control unit (respect connector order, §3.2).
-3. Power the control unit via USB.
+3. Power the control unit through the **USB-C port** (top right in [Figures/control_unit.png](Figures/control_unit.png)) or the **battery inputs** (2× 3.7 V LiPo in series, top left) on the controller PCB. The QT Py's own USB-C is for programming only and does not power the vibration units.
 4. **Bring-up test** — install `pip install bleak`, then from [Software_Design/Python_Server/](Software_Design/Python_Server/):
    ```bash
    python Python_Test.py -uuid f22535de-5375-44bd-8ca9-d0ea9ff9e410 -name "QT Py ESP32-S3"
@@ -238,7 +238,7 @@ Once verified, the kit can be driven with the [GUI Editor](GUI_Editor/), the [Un
 - [ ] QT Py ESP32-S3 purchased
 - [ ] Battery-free enclosure + cap printed (100% infill, 0.2mm)
 - [ ] ESP32 flashed with Arduino firmware
-- [ ] Assembled (USB faces left, connector order verified)
+- [ ] Assembled (QT Py USB faces left, connector order verified)
 
 **Vibration Units (×10)**
 - [ ] LRA-X actuators sourced (Jinlong / DigiKey)

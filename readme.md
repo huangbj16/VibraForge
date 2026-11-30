@@ -87,7 +87,7 @@ For details on each program, see the [Software_Design](Software_Design/) and [GU
 
 ### Control Unit
 
-- **Connector orientation matters.** The order of the four chain connectors is shown in the figure below, and the USB port should face **left**. Installing a connector in the wrong direction may short the ESP32 MCU.
+- **Connector orientation matters.** The order of the four chain connectors is shown in the figure below, and the QT Py's USB port should face **left**. Power the kit through the USB-C port or the battery inputs on the controller board; the QT Py's own USB port is for programming only. Installing a connector in the wrong direction may short the ESP32 MCU.
 - If the MCU misbehaves for no clear reason, try a [factory reset](https://learn.adafruit.com/adafruit-qt-py-esp32-s3/factory-reset).
 
 <p align="center"><img src="Figures/control_unit.png" alt="Control unit assembly and connector orientation" width="800"></p>
