@@ -7,22 +7,28 @@ CONTROL_UNIT_NAME = 'QT Py ESP32-S3'
 
 '''
 command format
-First byte: 00XXXX0Y, X is serial group number, Y is mode,
-Second byte: 01XXXXXX, X is address,
-Third byte: 1XXXXYYZ, X is duty, Y is frequency, Z is wave.
+First byte: 00XXXX0Y, X is serial group (chain) number 0-3, Y is mode (1 start, 0 stop),
+Second byte: 01XXXXXX, X is address (position on the chain) 0-15,
+Third byte: 1XXXXYYY, X is duty (0-15), Y is frequency index (0-7).
+The controller splits the third byte into freq (2 bits) and wave (1 bit), then sends the vibration unit
+the same low 3 bits, which the firmware reads as one frequency index (see Python_Sweep_Test.py).
+Unit address = chain * 16 + position, so 4 chains x 16 units = addresses 0-63 (same as the GUI).
 '''
 
 def create_command(addr, mode, duty, freq):
-    serial_group = addr // 30
-    serial_addr = addr % 30
+    serial_group = addr // 16
+    serial_addr = addr % 16
     byte1 = (serial_group << 2) | (mode & 0x01)
     byte2 = 0x40 | (serial_addr & 0x3F)  # 0x40 represents the leading '01'
-    byte3 = 0x80 | ((duty & 0x0F) << 3) | (freq)  # 0x80 represents the leading '1'
+    byte3 = 0x80 | ((duty & 0x0F) << 3) | (freq & 0x07)  # 0x80 represents the leading '1'
     return bytearray([byte1, byte2, byte3])
 
 async def setMotor(client):
     while True:
-        motor_addr = int(input('what is the unit you want to control (0-127)?'))
+        motor_addr = int(input('what is the unit you want to control (0-63)?'))
+        if not 0 <= motor_addr <= 63:
+            print('address out of range: 4 chains x 16 units = 0-63')
+            continue
         duty = int(input('0-15 for duty?'))
         freq = int(input('0-7 for frequency?'))
         start_or_stop = int(input('1 for start and 0 for stop?'))

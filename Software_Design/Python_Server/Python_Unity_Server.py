@@ -10,8 +10,8 @@ HOST = "127.0.0.1"  # Standard loopback interface address (localhost)
 PORT = 9051  # Port to listen on (non-privileged ports are > 1023)
 
 def create_command(addr, mode, duty, freq):
-    serial_group = addr // 30
-    serial_addr = addr % 30
+    serial_group = addr // 16
+    serial_addr = addr % 16
     byte1 = (serial_group << 2) | (mode & 0x01)
     byte2 = 0x40 | (serial_addr & 0x3F)  # 0x40 represents the leading '01'
     byte3 = 0x80 | ((duty & 0x0F) << 3) | (freq)  # 0x80 represents the leading '1'
