@@ -15,6 +15,32 @@ BLECharacteristic *csCharacteristic;
 
 bool deviceConnected = false;
 
+// Connection interval, in units of 1.25 ms. The host picks its own (Linux: 30-50 ms) unless we ask.
+// A write with response takes two intervals, so ask for exactly 7.5 ms when a host connects: a write
+// then takes ~15 ms and fits in the GUI's 20 ms timeline tick (asked for 7.5-15 ms, Linux picks 15 ms).
+// Apple hosts only accept a minimum of 15 ms and a 2-6 s timeout, so if the host refuses the
+// first request, ask once more for exactly 15 ms with a 2 s timeout.
+bool connParamsRetried = false;
+
+void gapEventHandler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param) {
+  if (event != ESP_GAP_BLE_UPDATE_CONN_PARAMS_EVT) return;
+  if (param->update_conn_params.status == ESP_BT_STATUS_SUCCESS) {
+    Serial.printf("connection interval: %.2f ms\n", param->update_conn_params.conn_int * 1.25);
+  } else if (!connParamsRetried) {
+    connParamsRetried = true;
+    Serial.printf("host refused the 7.5 ms connection interval (status %d), asking for 15 ms\n", (int)param->update_conn_params.status);
+    esp_ble_conn_update_params_t conn_params = {};
+    memcpy(conn_params.bda, param->update_conn_params.bda, sizeof(esp_bd_addr_t));
+    conn_params.min_int = 12;   // 15 ms
+    conn_params.max_int = 12;   // 15 ms
+    conn_params.latency = 0;
+    conn_params.timeout = 200;  // 2 s
+    esp_ble_gap_update_conn_params(&conn_params);
+  } else {
+    Serial.printf("host refused the 15 ms connection interval too (status %d), keeping its own\n", (int)param->update_conn_params.status);
+  }
+}
+
 Adafruit_NeoPixel strip(1, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);
 
 const int subchain_pins[8] = {26, 25, 5, 19, 21, 14, 32, 15};
@@ -109,7 +135,9 @@ class MyServerCallbacks: public BLEServerCallbacks {
         char bda_str[18];
         sprintf(bda_str, "%02X:%02X:%02X:%02X:%02X:%02X", param->connect.remote_bda[0], param->connect.remote_bda[1], param->connect.remote_bda[2], param->connect.remote_bda[3], param->connect.remote_bda[4], param->connect.remote_bda[5]);
         Serial.println("Device connected with Address: " + String(bda_str));
-        pServer->updateConnParams(param->connect.remote_bda, 0, 0, 0, 100);
+        Serial.printf("connection interval: %.2f ms\n", param->connect.conn_params.interval * 1.25);
+        connParamsRetried = false;
+        pServer->updateConnParams(param->connect.remote_bda, 6, 6, 0, 100);  // 7.5 ms, 1 s timeout
         deviceConnected = true;
     }
 
@@ -154,6 +182,7 @@ void setup() {
 
   //BLE setup
   BLEDevice::init("QT Py ESP32-S3");
+  BLEDevice::setCustomGapHandler(gapEventHandler);
   BLEServer *pServer = BLEDevice::createServer();
   pServer->setCallbacks(new MyServerCallbacks());
   BLEDevice::setMTU(128);
