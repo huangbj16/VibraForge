@@ -1,0 +1,3 @@
+# XIAO ESP32-S3 Bluetooth Test
+
+We tested whether the XIAO ESP32-S3 can replace the QT Py as control unit, timing GUI-style writes with `Python_BLE_Benchmark.py` and comparing sine swells by feel with `Python_Sine_Feel_Test.py`. This exposed a firmware bug: the sketches requested an invalid 0 ms connection interval, so hosts kept their default (45 ms on Linux), capping writes at ~10/s. Requesting 7.5 ms gives ~15 ms writes and ~66/s on both boards. At 1 m neither board dropped a write, and the XIAO resent 6× fewer packets. GUI playback and sine swells felt identical. The XIAO needs USB Mode set to TinyUSB. Still untested: worn range (3–5 m), boot with chain 3 on GPIO3, enclosure fit.

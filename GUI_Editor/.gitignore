@@ -1,3 +1,4 @@
 main app/__pycache__/
 *.dsgn
 *.pyc
+main app/gui_*.log
